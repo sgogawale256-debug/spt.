@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VoiceScribe — Speech to Text</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="noise"></div>
+
+  <header>
+    <div class="logo">
+      <span class="logo-icon">◉</span>
+      <span>VoiceScribe</span>
+    </div>
+    <div class="status-pill" id="statusPill">READY</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Speak.<br><em>We Listen.</em></h1>
+      <p class="subtitle">Real-time speech recognition with audio feedback. Click the mic, start talking.</p>
+    </section>
+
+    <div class="controls-row">
+      <!-- Language Selector -->
+      <div class="control-group">
+        <label>Language</label>
+        <select id="langSelect">
+          <option value="en-US">English (US)</option>
+          <option value="en-IN">English (India)</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="fr-FR">French</option>
+          <option value="de-DE">German</option>
+          <option value="es-ES">Spanish</option>
+          <option value="ja-JP">Japanese</option>
+          <option value="zh-CN">Chinese (Simplified)</option>
+          <option value="ar-SA">Arabic</option>
+        </select>
+      </div>
+
+      <!-- Voice Feedback Toggle -->
+      <div class="control-group">
+        <label>Audio Feedback</label>
+        <div class="toggle-wrap">
+          <input type="checkbox" id="audioToggle" checked />
+          <label for="audioToggle" class="toggle-label"></label>
+          <span id="toggleText">ON</span>
+        </div>
+      </div>
+
+      <!-- Voice Speed -->
+      <div class="control-group">
+        <label>Feedback Speed</label>
+        <input type="range" id="speedRange" min="0.5" max="2" step="0.1" value="1" />
+        <span id="speedVal">1.0×</span>
+      </div>
+    </div>
+
+    <!-- Mic Button -->
+    <div class="mic-zone">
+      <div class="pulse-ring" id="pulseRing"></div>
+      <button class="mic-btn" id="micBtn" title="Start Recording">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4z"/>
+          <path d="M19 10a7 7 0 0 1-14 0"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8"  y1="23" x2="16" y2="23"/>
+        </svg>
+      </button>
+      <div class="mic-label" id="micLabel">Click to Start</div>
+    </div>
+
+    <!-- Visualizer -->
+    <div class="visualizer-wrap" id="vizWrap">
+      <canvas id="vizCanvas"></canvas>
+    </div>
+
+    <!-- Interim Text -->
+    <div class="interim-box" id="interimBox">
+      <span id="interimText" class="interim-text">Interim speech will appear here…</span>
+    </div>
+
+    <!-- Output Transcript -->
+    <div class="transcript-section">
+      <div class="transcript-header">
+        <h2>Transcript</h2>
+        <div class="transcript-actions">
+          <button class="action-btn" id="speakBtn" title="Read aloud">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            Speak All
+          </button>
+          <button class="action-btn" id="copyBtn" title="Copy text">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Copy
+          </button>
+          <button class="action-btn" id="downloadBtn" title="Download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Save
+          </button>
+          <button class="action-btn danger" id="clearBtn" title="Clear">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+              <path d="M9 6V4h6v2"/>
+            </svg>
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="transcript-box" id="transcriptBox">
+        <p class="placeholder">Your transcribed text will appear here…</p>
+      </div>
+
+      <div class="stats-row">
+        <span>Words: <strong id="wordCount">0</strong></span>
+        <span>Characters: <strong id="charCount">0</strong></span>
+        <span>Session: <strong id="sessionTimer">00:00</strong></span>
+      </div>
+    </div>
+
+    <!-- Feedback Toast -->
+    <div class="toast" id="toast"></div>
+
+  </main>
+
+  <footer>
+    <p>VoiceScribe uses the Web Speech API · Works best in Chrome/Edge</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
